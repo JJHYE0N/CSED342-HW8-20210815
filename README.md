@@ -125,16 +125,21 @@ For Problem 3, use `model_refined.py` to implement your improved model and `mode
 Keep your completed Problem 2 implementation in `model.py` unchanged so that you can compare it with your improved model.
 
 ```bash
-python train.py --module model_refined --out runs/refinement --device auto
-python evaluate.py --module model_refined --checkpoint runs/refinement/best.pt --split val
+python train.py --module model_refined --config configs/small.json --out runs/refinement-control --device cpu
+python evaluate.py --module model_refined --checkpoint runs/refinement-control/best.pt --split val --device cpu
+python train.py --module model_refined --config configs/refinement_lr.json --out runs/refinement --device cpu
+python evaluate.py --module model_refined --checkpoint runs/refinement/best.pt --split val --device cpu
 ```
 
 Keep the optional model within 5M parameters and use the same dataset and evaluation procedure, including the fixed BPE tokenizer with vocabulary size 512 and context length 128. If you attempt Problem 3, briefly explain each method you tried, why you chose it, and what the results show. Compare measured validation PPL and parameter counts with the baseline model (Problem 2), and cite any resources used. Optional results do not replace the required result table.
 
 | Method / change (optional) | Validation PPL ↓ | Parameters |
 | :--- | ---: | ---: |
-| Baseline (Problem 2) | [TODO] | [TODO] |
-| Your experiment | [TODO] | [TODO] |
+| Published Problem 2 baseline (MPS, peak LR 0.0003) | 8.1726 | 4,902,400 |
+| Matched CPU control (peak LR 0.0003) | 8.2140 | 4,902,400 |
+| Higher peak LR 0.0004 (CPU) | 7.2226 | 4,902,400 |
+
+Both CPU runs used Python 3.12.14 and PyTorch 2.6.0 with a 5,000-step schedule at seed 2026. The learning-rate configurations differ only in the peak rate. The published MPS baseline remains the Problem 2 result. The matched CPU control isolates the learning-rate change under a common execution environment. At matched step 4,800, validation PPL was 8.2329 for the control and 7.2226 for the higher learning rate. The local runs stopped before 5,000 steps. The saved checkpoints were reevaluated at step 4,900 for the control and step 4,800 for the higher learning rate. The optional checkpoint selected by validation loss is [runs/refinement/best.pt](runs/refinement/best.pt).
 
 Add rows as needed if you attempt this problem; otherwise, you may omit this table. Make a separate, meaningful commit for each improvement or experiment, and push your changes to GitHub as you work.
 
